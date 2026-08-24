@@ -1,0 +1,153 @@
+<mxfile host="app.diagrams.net" modified="2026-08-24T00:00:00.000Z" agent="Gemini" version="21.0.0" type="device">
+  <diagram id="EER-Student-Service" name="EER Diagram">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- ENTITIES -->
+        <!-- Sinh Vien -->
+        <mxCell id="sv" value="Sinh viên" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="200" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sv_masv" value="&lt;u&gt;MaSV&lt;/u&gt;" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="120" width="70" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sv_ten" value="Tên" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="120" y="110" width="70" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sv_lop" value="Lớp" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="120" width="70" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="sv_khoa" value="Khoa" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="180" width="70" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Yeu Cau (Superclass) -->
+        <mxCell id="yc" value="Yêu cầu" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="450" y="200" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="yc_mayc" value="&lt;u&gt;MaYC&lt;/u&gt;" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="380" y="120" width="70" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="yc_loai" value="Loại yêu cầu" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="460" y="110" width="80" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="yc_ngay" value="Ngày gửi" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="550" y="120" width="70" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="yc_trangthai" value="Trạng thái" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="180" width="70" height="40" as="geometry" />
+        </mxCell>
+        
+        <!-- Nhan Vien (Superclass) -->
+        <mxCell id="nv" value="Nhân viên xử lý" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="800" y="200" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="nv_manv" value="&lt;u&gt;MaNV&lt;/u&gt;" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="750" y="120" width="70" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="nv_ten" value="Họ tên" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="830" y="110" width="70" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="nv_bophan" value="Bộ phận" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="910" y="120" width="70" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Phan Hoi -->
+        <mxCell id="ph" value="Phản hồi" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="625" y="600" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_maph" value="&lt;u&gt;MaPH&lt;/u&gt;" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="520" y="670" width="70" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_noidung" value="Nội dung" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="680" width="70" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="ph_ngay" value="Ngày phản hồi" style="ellipse;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="680" y="680" width="90" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- SPECIALIZATIONS (EER Subclasses) -->
+        <!-- Yeu Cau Subclasses -->
+        <mxCell id="spec_yc" value="d" style="ellipse;whiteSpace=wrap;html=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="495" y="310" width="30" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="hocvu" value="Học vụ" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="390" width="90" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="giayto" value="Giấy tờ" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="465" y="390" width="90" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="thietbi" value="Mượn thiết bị" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="580" y="390" width="90" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- Nhan Vien Subclasses -->
+        <mxCell id="spec_nv" value="d" style="ellipse;whiteSpace=wrap;html=1;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="845" y="310" width="30" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="kythuat" value="Hỗ trợ kỹ thuật" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="760" y="390" width="100" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="hanhchinh" value="Hành chính" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="880" y="390" width="100" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- RELATIONSHIPS -->
+        <mxCell id="rel_gui" value="Gửi" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="280" y="200" width="80" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_xuly" value="Xử lý" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="640" y="200" width="80" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_co_ph" value="Có" style="rhombus;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="470" y="600" width="80" height="60" as="geometry" />
+        </mxCell>
+
+        <!-- EDGES & CARDINALITIES -->
+        <!-- Attributes connections -->
+        <mxCell id="e1" strokeColor="#000000" edge="1" parent="1" source="sv" target="sv_masv"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" strokeColor="#000000" edge="1" parent="1" source="sv" target="sv_ten"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" strokeColor="#000000" edge="1" parent="1" source="sv" target="sv_lop"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" strokeColor="#000000" edge="1" parent="1" source="sv" target="sv_khoa"><mxGeometry relative="1" as="geometry" /></mxCell>
+        
+        <mxCell id="e5" strokeColor="#000000" edge="1" parent="1" source="yc" target="yc_mayc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6" strokeColor="#000000" edge="1" parent="1" source="yc" target="yc_loai"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7" strokeColor="#000000" edge="1" parent="1" source="yc" target="yc_ngay"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" strokeColor="#000000" edge="1" parent="1" source="yc" target="yc_trangthai"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e9" strokeColor="#000000" edge="1" parent="1" source="nv" target="nv_manv"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e10" strokeColor="#000000" edge="1" parent="1" source="nv" target="nv_ten"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" strokeColor="#000000" edge="1" parent="1" source="nv" target="nv_bophan"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e12" strokeColor="#000000" edge="1" parent="1" source="ph" target="ph_maph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" strokeColor="#000000" edge="1" parent="1" source="ph" target="ph_noidung"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e14" strokeColor="#000000" edge="1" parent="1" source="ph" target="ph_ngay"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Main Relationships connections -->
+        <mxCell id="e_sv_gui" value="1" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sv" target="rel_gui"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_gui_yc" value="N" style="endArrow=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="rel_gui" target="yc"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_yc_xuly" value="N" style="endArrow=none;html=1;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="yc" target="rel_xuly"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_xuly_nv" value="1" style="endArrow=none;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="rel_xuly" target="nv"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_yc_coph" value="1" style="endArrow=none;html=1;" edge="1" parent="1" source="yc" target="rel_co_ph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_coph_ph" value="N" style="endArrow=none;html=1;" edge="1" parent="1" source="rel_co_ph" target="ph"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_nv_ph" value="1" style="endArrow=none;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="nv" target="ph"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Specialization connections -->
+        <mxCell id="e_spec1" style="endArrow=none;html=1;" edge="1" parent="1" source="yc" target="spec_yc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_spec2" style="endArrow=none;html=1;" edge="1" parent="1" source="spec_yc" target="hocvu"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_spec3" style="endArrow=none;html=1;" edge="1" parent="1" source="spec_yc" target="giayto"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_spec4" style="endArrow=none;html=1;" edge="1" parent="1" source="spec_yc" target="thietbi"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e_spec5" style="endArrow=none;html=1;" edge="1" parent="1" source="nv" target="spec_nv"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_spec6" style="endArrow=none;html=1;" edge="1" parent="1" source="spec_nv" target="kythuat"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_spec7" style="endArrow=none;html=1;" edge="1" parent="1" source="spec_nv" target="hanhchinh"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
