@@ -1,0 +1,38 @@
+# ============================================================
+#  Cau hinh ket noi MongoDB
+#
+#  Cach dung: copy file nay thanh config.properties roi sua gia tri.
+#      copy config.properties.example config.properties
+#
+#  (run.bat tu lam viec nay o lan chay dau tien.)
+#
+#  Thu tu uu tien khi chuong trinh doc cau hinh (tren thang hon duoi):
+#      1. Tham so dong lenh   run.bat mongodb://host:27017 ten_db
+#      2. Bien moi truong     MONGODB_URI / MONGODB_DB
+#      3. Thuoc tinh he thong -Dmongodb.uri=... -Dmongodb.db=...
+#      4. File config.properties
+#
+#  KHONG co gia tri mac dinh trong ma nguon: khong khai o dau ca thi
+#  chuong trinh dung ngay kem huong dan, chu khong tu doan URI ho.
+#
+#  LUU Y: config.properties da duoc .gitignore bo qua nen mat khau khong
+#  bi commit. Rieng file .example NAY thi CO commit -> dung dan mat khau
+#  that vao day.
+# ============================================================
+
+# Dung 127.0.0.1 thay vi localhost: tren Windows, localhost phan giai ra
+# IPv6 ::1 truoc, ma MongoDB thuong chi lang nghe IPv4 nen se cho vo ich.
+mongodb.uri=mongodb://127.0.0.1:27017
+
+mongodb.db=qltt_trungtam_dichvu
+
+
+# ---------- Vi du khac ----------
+# MongoDB tren may nhung co bat xac thuc:
+# mongodb.uri=mongodb://sinhvien:matkhau@127.0.0.1:27017/?authSource=admin
+#
+# MongoDB o may khac trong mang LAN:
+# mongodb.uri=mongodb://192.168.1.10:27017
+#
+# MongoDB Atlas (can internet, va mang phai khong chan TLS toi Atlas):
+# mongodb.uri=mongodb+srv://sinhvien:matkhau@cluster0.abcde.mongodb.net/?retryWrites=true&w=majority

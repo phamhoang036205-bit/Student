@@ -1,0 +1,144 @@
+<mxfile host="app.diagrams.net" agent="Claude">
+  <diagram id="OODM-001" name="OODM">
+    <mxGraphModel dx="2400" dy="1800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2450" pageHeight="1800" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ===================== TIEU DE ===================== -->
+        <mxCell id="title" value="MÔ HÌNH DỮ LIỆU HƯỚNG ĐỐI TƯỢNG — QUẢN LÝ TRUNG TÂM DỊCH VỤ SINH VIÊN (Đề 5)" style="text;html=1;align=center;verticalAlign=middle;fontSize=22;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="700" y="-60" width="900" height="40" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== GHI CHU 5 QUY TAC ===================== -->
+        <mxCell id="note_rules" value="&lt;b&gt;5 QUY TẮC CHUYỂN ĐỔI EER → OODM&lt;/b&gt;&lt;hr&gt;&lt;b&gt;QT1.&lt;/b&gt; Mỗi &lt;i&gt;thực thể&lt;/i&gt; → một &lt;i&gt;class&lt;/i&gt;.&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;6 thực thể → 6 class + NguoiDung (lớp cha).&lt;br&gt;&lt;br&gt;&lt;b&gt;QT2.&lt;/b&gt; Mỗi &lt;i&gt;thuộc tính&lt;/i&gt; → một &lt;i&gt;field private&lt;/i&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;+ getter/setter. Khóa chính ghi &lt;b&gt;{PK}&lt;/b&gt;.&lt;br&gt;&lt;br&gt;&lt;b&gt;QT3.&lt;/b&gt; Quan hệ &lt;i&gt;1:N&lt;/i&gt; → phía N giữ &lt;i&gt;tham chiếu đơn&lt;/i&gt;,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;phía 1 giữ &lt;i&gt;List&amp;lt;...&amp;gt;&lt;/i&gt;. (GUI, XU_LY,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;THUOC_LOAI, CO, TAO)&lt;br&gt;&lt;br&gt;&lt;b&gt;QT4.&lt;/b&gt; Quan hệ &lt;i&gt;N:M&lt;/i&gt; → tách thành &lt;i&gt;class&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;trung gian&lt;/i&gt;. → class &lt;b&gt;PhieuMuon&lt;/b&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;(LIEN_QUAN + DUOC_MUON_BOI)&lt;br&gt;&lt;br&gt;&lt;b&gt;QT5.&lt;/b&gt; &lt;i&gt;Thuộc tính của quan hệ&lt;/i&gt; → chuyển sang&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;class phía N. → &lt;b&gt;trangThai&lt;/b&gt; vào YeuCau,&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;b&gt;ngayMuon/ngayTra&lt;/b&gt; vào PhieuMuon.&lt;br&gt;&lt;br&gt;&lt;b&gt;+&lt;/b&gt; &lt;i&gt;Chuyên biệt hoá&lt;/i&gt; → &lt;i&gt;kế thừa (extends)&lt;/i&gt;&lt;br&gt;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;+ lớp cha &lt;i&gt;abstract&lt;/i&gt;." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;strokeWidth=1.5;fillColor=#fff9e6;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="360" height="450" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== ENUM ===================== -->
+        <mxCell id="enums" value="&lt;b&gt;&lt;i&gt;&amp;laquo;enumeration&amp;raquo;&lt;/i&gt;&lt;/b&gt;&lt;hr&gt;&lt;b&gt;TrangThaiYeuCau&lt;/b&gt;&lt;br&gt;CHO_XU_LY, DANG_XU_LY,&lt;br&gt;DA_XU_LY, TU_CHOI&lt;hr&gt;&lt;b&gt;TinhTrangThietBi&lt;/b&gt;&lt;br&gt;CON_DUNG, HONG, DANG_MUON&lt;hr&gt;&lt;b&gt;GioiTinh&lt;/b&gt;&lt;br&gt;NAM, NU, KHAC" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=6;strokeWidth=1.5;fillColor=#f0f0f0;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="2020" y="320" width="350" height="230" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== NGUOI DUNG (LOP CHA ABSTRACT) ===================== -->
+        <mxCell id="nd" value="&lt;i&gt;&amp;laquo;abstract&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;font style=&quot;font-size:17px&quot;&gt;NguoiDung&lt;/font&gt;&lt;/b&gt;&lt;hr&gt;- maNguoiDung : String &lt;b&gt;{PK}&lt;/b&gt;&lt;br&gt;- hoTen : String&lt;br&gt;- email : String&lt;br&gt;- soDienThoai : String&lt;hr&gt;+ get/set cho mọi thuộc tính&lt;br&gt;+ &lt;i&gt;abstract&lt;/i&gt; hienThiThongTin() : String&lt;br&gt;+ &lt;i&gt;abstract&lt;/i&gt; vaiTro() : String&lt;br&gt;+ toString() / equals() / hashCode()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=2;fillColor=#d5e8d4;strokeColor=#82b366;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="980" y="20" width="350" height="220" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== SINH VIEN ===================== -->
+        <mxCell id="sv" value="&lt;b&gt;&lt;font style=&quot;font-size:17px&quot;&gt;SinhVien&lt;/font&gt;&lt;/b&gt; &lt;i&gt;extends NguoiDung&lt;/i&gt;&lt;hr&gt;&lt;i&gt;maSV dùng chính maNguoiDung kế thừa&lt;/i&gt;&lt;br&gt;- ngaySinh : LocalDate&lt;br&gt;- gioiTinh : GioiTinh&lt;br&gt;- lop : String&lt;br&gt;- khoa : String&lt;br&gt;&lt;i&gt;— QT3: phía 1 của GUI —&lt;/i&gt;&lt;br&gt;- dsYeuCau : List&amp;lt;YeuCau&amp;gt; [0..*]&lt;br&gt;- dsPhieuMuon : List&amp;lt;PhieuMuon&amp;gt; [0..*]&lt;hr&gt;+ getMaSV() : String&lt;br&gt;+ guiYeuCau(yc : YeuCau) : void&lt;br&gt;+ themPhieuMuon(p : PhieuMuon) : void&lt;br&gt;+ soThietBiDangGiu() : long&lt;br&gt;+ hienThiThongTin() / vaiTro() &lt;i&gt;&amp;laquo;override&amp;raquo;&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=1.5;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="420" y="320" width="370" height="270" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== NHAN VIEN (ABSTRACT) ===================== -->
+        <mxCell id="nv" value="&lt;i&gt;&amp;laquo;abstract&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;font style=&quot;font-size:17px&quot;&gt;NhanVien&lt;/font&gt;&lt;/b&gt; &lt;i&gt;extends NguoiDung&lt;/i&gt;&lt;hr&gt;&lt;i&gt;maNV dùng chính maNguoiDung kế thừa&lt;/i&gt;&lt;br&gt;- boPhan : String&lt;br&gt;- dsYeuCau : List&amp;lt;YeuCau&amp;gt; [0..*]&lt;br&gt;- dsPhanHoi : List&amp;lt;PhanHoi&amp;gt; [0..*]&lt;hr&gt;+ getMaNV() : String&lt;br&gt;+ &lt;i&gt;abstract&lt;/i&gt; coTheXuLy(yc : YeuCau) : boolean&lt;br&gt;+ &lt;i&gt;abstract&lt;/i&gt; phamViXuLy() : String&lt;br&gt;+ nhanXuLy(yc : YeuCau) : void&lt;br&gt;+ themPhanHoi(ph : PhanHoi) : void&lt;br&gt;+ soViecDangLam() : long&lt;br&gt;+ hienThiThongTin() : String &lt;i&gt;&amp;laquo;override&amp;raquo;&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=2;fillColor=#dae8fc;strokeColor=#6c8ebf;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="1560" y="320" width="390" height="240" as="geometry" />
+        </mxCell>
+        <mxCell id="htkt" value="&lt;b&gt;HoTroKyThuat&lt;/b&gt;&lt;br&gt;&lt;i&gt;extends NhanVien&lt;/i&gt;&lt;hr&gt;+ coTheXuLy(yc) : boolean&lt;br&gt;&amp;nbsp;&amp;nbsp;&lt;i&gt;chỉ nhận MuonThietBi&lt;/i&gt;&lt;br&gt;+ kiemTraThietBi(tb) : boolean" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=1.5;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#111111;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1490" y="620" width="230" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="hc" value="&lt;b&gt;HanhChinh&lt;/b&gt;&lt;br&gt;&lt;i&gt;extends NhanVien&lt;/i&gt;&lt;hr&gt;+ coTheXuLy(yc) : boolean&lt;br&gt;&amp;nbsp;&amp;nbsp;&lt;i&gt;chỉ nhận HocVu / GiayTo&lt;/i&gt;&lt;br&gt;+ inGiayXacNhan(yc) : String" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=1.5;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#111111;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1760" y="620" width="230" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== YEU CAU (ABSTRACT) ===================== -->
+        <mxCell id="yc" value="&lt;i&gt;&amp;laquo;abstract&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;font style=&quot;font-size:18px&quot;&gt;YeuCau&lt;/font&gt;&lt;/b&gt;&lt;hr&gt;- maYC : String &lt;b&gt;{PK}&lt;/b&gt;&lt;br&gt;- ngayGui : LocalDate&lt;br&gt;- noiDung : String&lt;br&gt;- trangThai : TrangThaiYeuCau &lt;i&gt;&amp;larr; QT5&lt;/i&gt;&lt;br&gt;- hanXuLy : LocalDate [0..1]&lt;br&gt;&lt;i&gt;— QT3: phía N —&lt;/i&gt;&lt;br&gt;- nguoiGui : SinhVien&lt;br&gt;- nguoiXuLy : NhanVien&lt;br&gt;- loai : LoaiYeuCau&lt;br&gt;&lt;i&gt;— QT3: phía 1 của CO —&lt;/i&gt;&lt;br&gt;- dsPhanHoi : List&amp;lt;PhanHoi&amp;gt; [0..*]&lt;hr&gt;+ &lt;i&gt;abstract&lt;/i&gt; moTaChiTiet() : String&lt;br&gt;+ &lt;i&gt;abstract&lt;/i&gt; soNgayXuLyToiDa() : int&lt;br&gt;+ &lt;i&gt;abstract&lt;/i&gt; tenLoaiYeuCau() : String&lt;br&gt;+ themPhanHoi(ph : PhanHoi) : void&lt;br&gt;+ capNhatTrangThai(tt) : void&lt;br&gt;+ quaHan() : boolean&lt;br&gt;+ soNgayTre() : long&lt;br&gt;+ dongTomTat() : String" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=2.5;fillColor=#f8cecc;strokeColor=#b85450;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="960" y="640" width="400" height="400" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== LOP CON CUA YEU CAU ===================== -->
+        <mxCell id="hv" value="&lt;b&gt;HocVu&lt;/b&gt;&lt;br&gt;&lt;i&gt;extends YeuCau&lt;/i&gt;&lt;hr&gt;- monHocLienQuan : String&lt;br&gt;- hocKy : String&lt;hr&gt;+ moTaChiTiet() : String&lt;br&gt;+ soNgayXuLyToiDa() : int&lt;br&gt;&amp;nbsp;&amp;nbsp;&lt;i&gt;return 5&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=1.5;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#111111;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="770" y="1150" width="240" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="gt" value="&lt;b&gt;GiayTo&lt;/b&gt;&lt;br&gt;&lt;i&gt;extends YeuCau&lt;/i&gt;&lt;hr&gt;- loaiGiay : String&lt;br&gt;- soBanCan : int&lt;hr&gt;+ moTaChiTiet() : String&lt;br&gt;+ soNgayXuLyToiDa() : int&lt;br&gt;&amp;nbsp;&amp;nbsp;&lt;i&gt;return 3&lt;/i&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=1.5;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#111111;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="1150" width="240" height="180" as="geometry" />
+        </mxCell>
+        <mxCell id="mtb" value="&lt;b&gt;MuonThietBi&lt;/b&gt;&lt;br&gt;&lt;i&gt;extends YeuCau&lt;/i&gt;&lt;hr&gt;- ngayMuonDuKien : LocalDate&lt;br&gt;- ngayTraDuKien : LocalDate&lt;br&gt;&lt;i&gt;— QT4: N:M qua PhieuMuon —&lt;/i&gt;&lt;br&gt;- dsPhieuMuon : List&amp;lt;PhieuMuon&amp;gt; [1..*]&lt;hr&gt;+ moTaChiTiet() : String&lt;br&gt;+ soNgayXuLyToiDa() : int &lt;i&gt;return 1&lt;/i&gt;&lt;br&gt;+ themPhieuMuon(p : PhieuMuon) : void&lt;br&gt;+ thietBiDangGiu() : List&amp;lt;ThietBi&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=1.5;fillColor=#e1d5e7;strokeColor=#9673a6;fontColor=#111111;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1310" y="1150" width="290" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== LOAI YEU CAU ===================== -->
+        <mxCell id="lyc" value="&lt;b&gt;&lt;font style=&quot;font-size:16px&quot;&gt;LoaiYeuCau&lt;/font&gt;&lt;/b&gt;&lt;hr&gt;- maLoai : String &lt;b&gt;{PK}&lt;/b&gt;&lt;br&gt;- tenLoai : String&lt;br&gt;- moTa : String&lt;br&gt;&lt;i&gt;— QT3: phía 1 —&lt;/i&gt;&lt;br&gt;- dsYeuCau : List&amp;lt;YeuCau&amp;gt; [0..*]&lt;hr&gt;+ get/set&lt;br&gt;+ toString() : String" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=1.5;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="430" y="670" width="330" height="210" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== PHAN HOI ===================== -->
+        <mxCell id="ph" value="&lt;b&gt;&lt;font style=&quot;font-size:16px&quot;&gt;PhanHoi&lt;/font&gt;&lt;/b&gt;&lt;hr&gt;- maPH : String &lt;b&gt;{PK}&lt;/b&gt;&lt;br&gt;- ngayPH : LocalDate&lt;br&gt;- noiDungPhanHoi : String&lt;br&gt;- trangThaiCapNhat : TrangThaiYeuCau&lt;br&gt;&lt;i&gt;— QT3: phía N —&lt;/i&gt;&lt;br&gt;- yeuCau : YeuCau&lt;br&gt;- nguoiPhanHoi : NhanVien&lt;hr&gt;+ get/set&lt;br&gt;+ toString() : String" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=1.5;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="1620" y="820" width="370" height="250" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== THIET BI ===================== -->
+        <mxCell id="tb" value="&lt;b&gt;&lt;font style=&quot;font-size:16px&quot;&gt;ThietBi&lt;/font&gt;&lt;/b&gt;&lt;hr&gt;- maTB : String &lt;b&gt;{PK}&lt;/b&gt;&lt;br&gt;- tenTB : String&lt;br&gt;- loaiTB : String&lt;br&gt;- tinhTrang : TinhTrangThietBi&lt;br&gt;&lt;i&gt;— QT3: phía 1 —&lt;/i&gt;&lt;br&gt;- dsPhieuMuon : List&amp;lt;PhieuMuon&amp;gt; [0..*]&lt;hr&gt;+ khaDung() : boolean&lt;br&gt;+ danhDauDangMuon() : void&lt;br&gt;+ danhDauTraVe() : void&lt;br&gt;+ phieuDangMo() : PhieuMuon" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=1.5;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="120" y="1000" width="340" height="250" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== PHIEU MUON (LOP TRUNG GIAN N:M) ===================== -->
+        <mxCell id="pm" value="&lt;i&gt;&amp;laquo;association class — QT4&amp;raquo;&lt;/i&gt;&lt;br&gt;&lt;b&gt;&lt;font style=&quot;font-size:17px&quot;&gt;PhieuMuon&lt;/font&gt;&lt;/b&gt;&lt;hr&gt;- maPhieu : String &lt;b&gt;{PK}&lt;/b&gt;&lt;br&gt;&lt;i&gt;— 3 tham chiếu thay cho 2 quan hệ N:M —&lt;/i&gt;&lt;br&gt;- thietBi : ThietBi&lt;br&gt;- sinhVien : SinhVien&lt;br&gt;- yeuCau : MuonThietBi&lt;br&gt;&lt;i&gt;— QT5: thuộc tính của quan hệ —&lt;/i&gt;&lt;br&gt;- ngayMuon : LocalDate&lt;br&gt;- ngayTraDuKien : LocalDate&lt;br&gt;- ngayTraThucTe : LocalDate [0..1]&lt;hr&gt;+ daTra() : boolean&lt;br&gt;+ treHan() : boolean&lt;br&gt;+ soNgayTre() : int" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;strokeWidth=2.5;fillColor=#ffe6cc;strokeColor=#d79b00;fontColor=#111111;" vertex="1" parent="1">
+          <mxGeometry x="560" y="1440" width="400" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="note_pm" value="&lt;b&gt;QT4 — Khử quan hệ N:M&lt;/b&gt;&lt;hr&gt;EER có 2 quan hệ nhiều-nhiều:&lt;br&gt;&amp;nbsp;&amp;nbsp;• YEU_CAU &lt;b&gt;N:M&lt;/b&gt; THIET_BI (LIEN_QUAN)&lt;br&gt;&amp;nbsp;&amp;nbsp;• THIET_BI &lt;b&gt;N:M&lt;/b&gt; SINH_VIEN (DUOC_MUON_BOI)&lt;br&gt;&lt;br&gt;Java không biểu diễn trực tiếp được N:M&lt;br&gt;kèm thuộc tính → tách thành class&lt;br&gt;&lt;b&gt;PhieuMuon&lt;/b&gt;, giữ 3 tham chiếu 1:1 và&lt;br&gt;mang các thuộc tính của quan hệ&lt;br&gt;(ngayMuon, ngayTra...)." style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;strokeWidth=1.5;fillColor=#fff9e6;strokeColor=#d79b00;fontSize=12;dashed=1;" vertex="1" parent="1">
+          <mxGeometry x="90" y="1440" width="400" height="230" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== KE THUA (INHERITANCE) ===================== -->
+        <mxCell id="i_sv" value="&amp;laquo;IS-A&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="sv" target="nd"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="i_nv" value="&amp;laquo;IS-A&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="nv" target="nd"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="i_htkt" value="&amp;laquo;IS-A&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.25;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="htkt" target="nv"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="i_hc" value="&amp;laquo;IS-A&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="hc" target="nv"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="i_hv" value="&amp;laquo;IS-A&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.2;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="hv" target="yc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="i_gt" value="&amp;laquo;IS-A&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="gt" target="yc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="i_mtb" value="&amp;laquo;IS-A&amp;raquo;" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;strokeWidth=2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.85;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="mtb" target="yc"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- ===================== LIEN KET 1:N (QT3) ===================== -->
+        <!-- SinhVien 1 ~ N YeuCau  (GUI) -->
+        <mxCell id="e_gui" value="Gửi" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=1;strokeWidth=1.5;exitX=1;exitY=0.75;exitDx=0;exitDy=0;entryX=0;entryY=0.15;entryDx=0;entryDy=0;" edge="1" parent="1" source="sv" target="yc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_gui_a" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_gui"><mxGeometry relative="1" x="-0.75" as="geometry" /></mxCell>
+        <mxCell id="e_gui_b" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_gui"><mxGeometry relative="1" x="0.75" as="geometry" /></mxCell>
+
+        <!-- NhanVien 1 ~ N YeuCau  (XU LY) -->
+        <mxCell id="e_xuly" value="Xử lý" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=1;strokeWidth=1.5;exitX=0;exitY=0.75;exitDx=0;exitDy=0;entryX=1;entryY=0.15;entryDx=0;entryDy=0;" edge="1" parent="1" source="nv" target="yc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_xuly_a" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_xuly"><mxGeometry relative="1" x="-0.75" as="geometry" /></mxCell>
+        <mxCell id="e_xuly_b" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_xuly"><mxGeometry relative="1" x="0.75" as="geometry" /></mxCell>
+        <mxCell id="note_qt5" value="&lt;i&gt;&lt;b&gt;QT5:&lt;/b&gt; trangThai là thuộc tính của quan hệ XU_LY&lt;br&gt;→ chuyển vào class YeuCau (phía N)&lt;/i&gt;" style="text;html=1;align=center;verticalAlign=middle;fillColor=#fff2cc;strokeColor=#d6b656;rounded=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1400" y="600" width="330" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- LoaiYeuCau 1 ~ N YeuCau (THUOC LOAI) -->
+        <mxCell id="e_tl" value="Thuộc loại" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=1;strokeWidth=1.5;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="lyc" target="yc"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_tl_a" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_tl"><mxGeometry relative="1" x="-0.7" as="geometry" /></mxCell>
+        <mxCell id="e_tl_b" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_tl"><mxGeometry relative="1" x="0.7" as="geometry" /></mxCell>
+
+        <!-- YeuCau 1 ~ N PhanHoi (CO) -->
+        <mxCell id="e_co" value="Có" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=1;strokeWidth=1.5;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="yc" target="ph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_co_a" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_co"><mxGeometry relative="1" x="-0.7" as="geometry" /></mxCell>
+        <mxCell id="e_co_b" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_co"><mxGeometry relative="1" x="0.7" as="geometry" /></mxCell>
+
+        <!-- NhanVien 1 ~ N PhanHoi (TAO) -->
+        <mxCell id="e_tao" value="Tạo" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=1;strokeWidth=1.5;exitX=1;exitY=0.9;exitDx=0;exitDy=0;entryX=1;entryY=0.15;entryDx=0;entryDy=0;" edge="1" parent="1" source="nv" target="ph"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_tao_a" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_tao"><mxGeometry relative="1" x="-0.7" as="geometry" /></mxCell>
+        <mxCell id="e_tao_b" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_tao"><mxGeometry relative="1" x="0.7" as="geometry" /></mxCell>
+
+        <!-- ===================== LIEN KET QUA PHIEU MUON (QT4) ===================== -->
+        <mxCell id="e_pm_tb" value="thiết bị" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=1;strokeWidth=2;strokeColor=#d79b00;exitX=0;exitY=0.3;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="pm" target="tb"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_pm_tb_a" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_pm_tb"><mxGeometry relative="1" x="-0.7" as="geometry" /></mxCell>
+        <mxCell id="e_pm_tb_b" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_pm_tb"><mxGeometry relative="1" x="0.7" as="geometry" /></mxCell>
+
+        <mxCell id="e_pm_sv" value="sinh viên" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=1;strokeWidth=2;strokeColor=#d79b00;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=0.15;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="pm" target="sv"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_pm_sv_a" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_pm_sv"><mxGeometry relative="1" x="-0.85" as="geometry" /></mxCell>
+        <mxCell id="e_pm_sv_b" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_pm_sv"><mxGeometry relative="1" x="0.85" as="geometry" /></mxCell>
+
+        <mxCell id="e_pm_mtb" value="yêu cầu" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;endFill=1;strokeWidth=2;strokeColor=#d79b00;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="pm" target="mtb"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e_pm_mtb_a" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_pm_mtb"><mxGeometry relative="1" x="-0.85" as="geometry" /></mxCell>
+        <mxCell id="e_pm_mtb_b" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=15;fontStyle=1;" connectable="0" vertex="1" parent="e_pm_mtb"><mxGeometry relative="1" x="0.85" as="geometry" /></mxCell>
+
+        <!-- ===================== TONG KET ===================== -->
+        <mxCell id="summary" value="&lt;b&gt;TỔNG KẾT CLASS JAVA&lt;/b&gt;&lt;hr&gt;&lt;b&gt;Lớp trừu tượng (abstract):&lt;/b&gt; 3&lt;br&gt;&amp;nbsp;&amp;nbsp;NguoiDung, NhanVien, YeuCau&lt;br&gt;&lt;br&gt;&lt;b&gt;Lớp cụ thể:&lt;/b&gt; 9&lt;br&gt;&amp;nbsp;&amp;nbsp;SinhVien, HoTroKyThuat, HanhChinh,&lt;br&gt;&amp;nbsp;&amp;nbsp;HocVu, GiayTo, MuonThietBi,&lt;br&gt;&amp;nbsp;&amp;nbsp;LoaiYeuCau, PhanHoi, ThietBi&lt;br&gt;&lt;br&gt;&lt;b&gt;Lớp trung gian (QT4):&lt;/b&gt; 1 — PhieuMuon&lt;br&gt;&lt;b&gt;Enum:&lt;/b&gt; 3&lt;br&gt;&lt;br&gt;&lt;b&gt;Kế thừa:&lt;/b&gt; 3 cây, 2 tầng&lt;br&gt;&lt;b&gt;Đa hình:&lt;/b&gt; moTaChiTiet(), soNgayXuLyToiDa(),&lt;br&gt;&amp;nbsp;&amp;nbsp;coTheXuLy(), hienThiThongTin()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;strokeWidth=1.5;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="2020" y="820" width="360" height="300" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

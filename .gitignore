@@ -1,0 +1,17 @@
+# Bộ agent kit — công cụ cá nhân, không thuộc bài tập
+.agents/
+
+# Kết quả biên dịch Java
+out/
+*.class
+
+# Cấu hình riêng của từng máy (có thể chứa mật khẩu trong URI)
+StudentServiceCenter/config.properties
+
+# Bản sao lưu khi sửa mô hình
+*.bak
+
+# Rác hệ thống
+Thumbs.db
+desktop.ini
+.DS_Store

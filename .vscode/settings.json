@@ -1,0 +1,5 @@
+{
+  "java.project.sourcePaths": ["StudentServiceCenter/src"],
+  "java.project.outputPath": "StudentServiceCenter/out",
+  "java.project.referencedLibraries": ["StudentServiceCenter/lib/**/*.jar"]
+}
