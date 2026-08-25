@@ -130,6 +130,13 @@ public final class CauHinh {
     }
 
     /**
+     * Số cấp thư mục cha cần dò ngược lên từ vị trí file lớp. Khi chạy bằng Maven,
+     * lớp nằm ở {@code <goc>/target/classes} nên file cấu hình ở gốc dự án cách
+     * đó 2 cấp; khi chạy từ file .jar thì chỉ cách 1 cấp.
+     */
+    private static final int SO_CAP_CHA_DO_NGUOC = 2;
+
+    /**
      * Tìm {@code config.properties} ở thư mục làm việc, rồi ở cạnh file .jar/thư mục
      * lớp, cuối cùng thử trong classpath. Không có file cũng không sao.
      */
@@ -165,11 +172,9 @@ public final class CauHinh {
             Path goc = Paths.get(CauHinh.class.getProtectionDomain()
                     .getCodeSource().getLocation().toURI());
             Path thuMuc = Files.isDirectory(goc) ? goc : goc.getParent();
-            if (thuMuc != null) {
+            for (int cap = 0; thuMuc != null && cap <= SO_CAP_CHA_DO_NGUOC; cap++) {
                 viTri.add(thuMuc.resolve(TEN_FILE));
-                if (thuMuc.getParent() != null) {
-                    viTri.add(thuMuc.getParent().resolve(TEN_FILE));
-                }
+                thuMuc = thuMuc.getParent();
             }
         } catch (RuntimeException | java.net.URISyntaxException bqua) {
             // không xác định được vị trí lớp thì chỉ dùng thư mục làm việc

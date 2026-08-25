@@ -32,8 +32,12 @@ phản hồi kết quả cho sinh viên.
 
 - **JDK 17 trở lên** (đã kiểm tra trên JDK 24)
 - **MongoDB đang chạy** — mặc định `mongodb://127.0.0.1:27017` (đã kiểm tra trên MongoDB 6.0)
-- Driver MongoDB đã kèm sẵn trong `lib/` (3 file jar, không cần Maven):
-  `mongodb-driver-sync-5.2.1`, `mongodb-driver-core-5.2.1`, `bson-5.2.1`
+- **Maven** — dự án dùng `pom.xml`, chỉ khai một dependency `mongodb-driver-sync-5.2.1`
+  (Maven tự kéo theo `mongodb-driver-core` và `bson`). Mở bằng NetBeans thì **không cần
+  cài Maven riêng** vì NetBeans có sẵn Maven đi kèm.
+
+> **Lần biên dịch đầu tiên cần mạng** để Maven tải thư viện về `~/.m2`. Từ lần sau lấy
+> trong cache nên chạy offline được.
 
 Kiểm tra MongoDB trên Windows:
 
@@ -74,13 +78,24 @@ powershell -ExecutionPolicy Bypass -File run.ps1
 > Vì vậy cách chắc chắn nhất là chạy trong cửa sổ PowerShell. Nếu vẫn lỗi font, đặt
 > tay: chuột phải thanh tiêu đề → **Properties** → tab **Font** → **Consolas**.
 
-**Dòng lệnh thủ công** (chú ý dấu phân cách classpath: `;` trên Windows, `:` trên
-Linux/macOS):
+**Mở bằng NetBeans** — `File > Open Project` rồi chọn thư mục `StudentServiceCenter`.
+NetBeans nhận ra `pom.xml` và tự cấu hình classpath, không phải khai thư viện bằng tay.
+Nhấn **F6** để chạy.
+
+> Cửa sổ **Output** của NetBeans có thể hiện sai tiếng Việt. Khắc phục: `Tools > Options
+> > Miscellaneous > Output` đặt font **Consolas**, và thêm `-J-Dfile.encoding=UTF-8` vào
+> file `etc/netbeans.conf`. Chạy bằng `run.bat` thì không gặp vấn đề này.
+
+**Dòng lệnh thủ công** bằng Maven:
 
 ```bat
-javac -encoding UTF-8 -cp "lib/*" -d out (danh sách file .java trong src)
-java -Dstdout.encoding=UTF-8 -cp "out;lib/*" qltt.Main
+mvn package                                          :: biên dịch, gói vào target\
+java -Dstdout.encoding=UTF-8 -jar target\student-service-center.jar
+mvn exec:java                                        :: hoặc chạy thẳng, không cần gói
 ```
+
+`mvn package` tạo `target\student-service-center.jar` đã gộp sẵn driver MongoDB bên
+trong, nên nộp bài chỉ cần một file jar đó.
 
 ### Lần chạy đầu
 
@@ -107,7 +122,7 @@ Nếu **không kết nối được**, chương trình dừng ngay và in hướ
 
 ## Cấu hình kết nối
 
-Chuỗi kết nối **không nằm trong mã nguồn**. [`CauHinh`](src/qltt/util/CauHinh.java) đọc
+Chuỗi kết nối **không nằm trong mã nguồn**. [`CauHinh`](src/main/java/qltt/util/CauHinh.java) đọc
 theo thứ tự ưu tiên giảm dần, dùng cái nào tìm thấy trước:
 
 | # | Nguồn | Cách khai |
@@ -137,7 +152,7 @@ cần khai những khoá nào.
 
 ### Ba hằng số còn lại trong `CauHinh` là gì
 
-Trong [`CauHinh`](src/qltt/util/CauHinh.java) vẫn còn các hằng số như `"MONGODB_URI"`,
+Trong [`CauHinh`](src/main/java/qltt/util/CauHinh.java) vẫn còn các hằng số như `"MONGODB_URI"`,
 `"mongodb.uri"`, `"config.properties"`. Đây là **tên chỗ chứa** cấu hình, không phải
 giá trị cấu hình — chúng buộc phải nằm trong mã nguồn, vì muốn đọc được file thì trước
 hết phải biết file tên gì. Không còn hằng số nào chứa URI hay tên database thật.
@@ -175,7 +190,7 @@ run.bat
 28 file `.java`, chia 6 tầng:
 
 ```
-src/qltt/
+src/main/java/qltt/
 ├── Main.java              điểm khởi động, mở kết nối, nạp dữ liệu ban đầu
 ├── model/                 13 class + 3 enum + interface CoMa
 │                          → hiện thực mô hình hướng đối tượng
@@ -186,7 +201,8 @@ src/qltt/
 └── util/                  CauHinh (cấu hình kết nối), InputHelper (nhập có
                            kiểm tra), DuLieuMau (dữ liệu demo)
 
-lib/                       3 jar driver MongoDB
+pom.xml                    khai báo dependency + cách đóng gói (Maven)
+target/                    kết quả biên dịch, Maven tự tạo — không commit
 config.properties.example  bản mẫu cấu hình kết nối
 run.ps1                    biên dịch + chạy (script chính)
 run.bat                    mở cửa sổ PowerShell rồi gọi run.ps1
@@ -335,8 +351,9 @@ Việt thay vì cả cụm dump trạng thái cluster.
 | Tiếng Việt hiện thành `Qu?n ly`, `D?CH V?` | Đang chạy trong cửa sổ `cmd.exe` (font raster `Terminal` thiếu glyph). Dùng `run.bat` để nó mở cửa sổ PowerShell, hoặc chuột phải thanh tiêu đề → Properties → Font → **Consolas**. |
 | Tiếng Việt hiện thành `?????` toàn bộ | Codepage chưa phải UTF-8. Chạy `chcp 65001` trước, hoặc dùng `run.bat`. |
 | Chữ thành ký tự rác `QU▌▌ỐN L|¥`, `▒ó` | Có giá trị `CodePage` trong `HKCU\Console` làm hỏng bảng mã. Xoá đi: `reg delete "HKCU\Console" /v CodePage /f`, rồi mở lại cửa sổ. |
-| `Khong tim thay driver MongoDB trong thu muc lib\` | Thiếu thư mục `lib/`. Cần đủ 3 jar: `mongodb-driver-sync`, `mongodb-driver-core`, `bson`. |
-| `ClassNotFoundException: com.mongodb...` | Classpath thiếu `lib/*`. Dùng `-cp "out;lib/*"` (Windows) hoặc `-cp "out:lib/*"` (Linux/macOS). |
+| `Khong tim thay Maven` | Chưa cài Maven và cũng chưa cài NetBeans. Mở dự án bằng NetBeans (có Maven sẵn), hoặc cài Maven rồi thêm vào `PATH`. |
+| `Could not resolve dependencies` khi biên dịch lần đầu | Maven cần mạng để tải thư viện về `~/.m2`. Kiểm tra kết nối rồi chạy lại; từ lần sau không cần mạng nữa. |
+| `ClassNotFoundException: com.mongodb...` | Đang chạy bằng `-cp target\classes` mà thiếu thư viện. Dùng `java -jar target\student-service-center.jar` (jar đã gộp sẵn driver) hoặc `mvn exec:java`. |
 | Chạy đúng máy mình nhưng máy khác không có MongoDB | Chương trình bắt buộc phải có MongoDB. Nếu cần chạy offline thì phải viết thêm một cài đặt lưu trữ khác thay cho `MongoStore`. |
 | `Chưa khai URI kết nối` / `Chưa khai tên database` | Chưa có cấu hình. Chạy `copy config.properties.example config.properties` (hoặc cứ chạy `run.bat`, nó tự tạo). |
 | Kết nối vào database không như mong đợi | Vào menu `10 → 1` để xem dòng `Nguồn dữ liệu:` đang trỏ đâu. Nhớ kiểm tra biến môi trường `MONGODB_URI` / `MONGODB_DB` còn sót không (`set MONGODB_DB=` để xoá). |

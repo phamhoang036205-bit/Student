@@ -242,7 +242,7 @@ tiếp, vì `run.bat` sẽ tự tạo lại `config.properties` từ file mẫu 
 ```bat
 ren config.properties config.properties.tam
 set MONGODB_DB=
-java -cp "out;lib/*" qltt.Main
+java -jar target\student-service-center.jar
 ```
 
 ```

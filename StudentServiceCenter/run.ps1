@@ -6,6 +6,11 @@
 #  Extended U+1EA0-U+1EF9) nen chu ra "Qu?n ly". Cua so PowerShell dung
 #  Consolas nen tieng Viet hien dung.
 #
+#  Du an dung Maven. Script tu tim mvn theo thu tu:
+#      1. mvn co trong PATH
+#      2. Maven di kem NetBeans (khong can cai Maven rieng)
+#  Neu khong tim thay ca hai thi bao loi kem huong dan.
+#
 #  Yeu cau: JDK 17 tro len, MongoDB dang chay.
 # ============================================================
 
@@ -18,9 +23,34 @@ chcp 65001 > $null
 [Console]::InputEncoding  = [System.Text.Encoding]::UTF8
 $Host.UI.RawUI.WindowTitle = 'Quan ly trung tam dich vu sinh vien dai hoc'
 
-if (-not (Test-Path 'lib\mongodb-driver-sync-5.2.1.jar')) {
-    Write-Host '[X] Khong tim thay driver MongoDB trong thu muc lib\'
-    Write-Host '    Can 3 file: mongodb-driver-sync, mongodb-driver-core, bson'
+# ---------- Tim Maven ----------
+# NetBeans cai kem Maven trong thu muc java/maven/bin, dung duoc luon
+# ma khong can cai Maven rieng va them vao PATH.
+function Tim-Maven {
+    $trongPath = Get-Command mvn -ErrorAction SilentlyContinue
+    if ($null -ne $trongPath) { return $trongPath.Source }
+
+    $thuMucTim = @(
+        "$env:ProgramFiles\NetBeans*\netbeans\java\maven\bin\mvn.cmd"
+        "$env:ProgramFiles\NetBeans*\java\maven\bin\mvn.cmd"
+        "${env:ProgramFiles(x86)}\NetBeans*\java\maven\bin\mvn.cmd"
+        "$env:LOCALAPPDATA\Programs\NetBeans*\netbeans\java\maven\bin\mvn.cmd"
+    )
+    foreach ($mau in $thuMucTim) {
+        $tim = Get-ChildItem -Path $mau -ErrorAction SilentlyContinue |
+               Sort-Object FullName -Descending | Select-Object -First 1
+        if ($null -ne $tim) { return $tim.FullName }
+    }
+    return $null
+}
+
+$mvn = Tim-Maven
+if ($null -eq $mvn) {
+    Write-Host '[X] Khong tim thay Maven.'
+    Write-Host ''
+    Write-Host '    Chon mot trong hai cach:'
+    Write-Host '      1. Mo du an bang NetBeans (File > Open Project) - NetBeans co san Maven'
+    Write-Host '      2. Cai Maven roi them vao PATH: https://maven.apache.org/download.cgi'
     Read-Host 'Enter de dong'
     exit 1
 }
@@ -37,14 +67,14 @@ if ($null -ne $svc -and $svc.Status -ne 'Running') {
     Write-Host "[!] Service MongoDB dang $($svc.Status) - chay: Start-Service MongoDB"
 }
 
-# Bien dich
-if (-not (Test-Path 'out')) { New-Item -ItemType Directory 'out' | Out-Null }
-$nguon = Get-ChildItem -Recurse -Filter *.java src | ForEach-Object { $_.FullName }
-# Ghi bang ASCII: Set-Content -Encoding UTF8 cua PowerShell 5.1 them BOM,
-# ma javac doc BOM thanh mot phan ten file roi bao "Invalid filename".
-$nguon | Set-Content 'out\sources.txt' -Encoding ASCII
+# ---------- Bien dich ----------
+# Lan dau chay se lau vi Maven tai driver MongoDB tu Maven Central ve ~\.m2
+# (can mang). Nhung lan sau lay tu cache nen nhanh va chay duoc offline.
+if (-not (Test-Path 'target\student-service-center.jar')) {
+    Write-Host '[i] Lan dau bien dich - Maven dang tai thu vien, can ket noi mang...'
+}
 
-& javac -nowarn -encoding UTF-8 -cp 'lib\*' -d out '@out\sources.txt'
+& $mvn -q --batch-mode package
 if ($LASTEXITCODE -ne 0) {
     Write-Host ''
     Write-Host '[X] Bien dich that bai.'
@@ -52,9 +82,11 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+# ---------- Chay ----------
+# Chay tu file jar da gop san thu vien, khong phai dung -cp voi lib\* nua.
 # Cac tham so -D phai boc trong dau nhay: PowerShell tach "-Dstdout.encoding"
 # thanh nhieu doi so neu de tran, lam java hieu sai ten lop chinh.
 & java '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' '-Dstdin.encoding=UTF-8' `
-       '-cp' 'out;lib\*' 'qltt.Main' @args
+       '-jar' 'target\student-service-center.jar' @args
 
 Read-Host 'Enter de dong'

@@ -1,7 +1,8 @@
 # Bộ agent kit — công cụ cá nhân, không thuộc bài tập
 .agents/
 
-# Kết quả biên dịch Java
+# Kết quả biên dịch Java (Maven)
+target/
 out/
 *.class
 

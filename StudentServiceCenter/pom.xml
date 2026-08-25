@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    Quản lý trung tâm dịch vụ sinh viên đại học — Bài tập lớn Cơ sở dữ liệu (Đề 5).
+
+    Dự án dùng Maven để NetBeans nhận diện được ngay khi mở (File > Open Project),
+    không phải khai báo classpath bằng tay. NetBeans có sẵn Maven đi kèm nên không
+    cần cài Maven riêng trên máy.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>qltt</groupId>
+    <artifactId>student-service-center</artifactId>
+    <version>1.0</version>
+    <packaging>jar</packaging>
+
+    <name>Quan ly trung tam dich vu sinh vien</name>
+    <description>
+        Chương trình Java + MongoDB hiện thực mô hình dữ liệu hướng đối tượng
+        được chuyển đổi từ mô hình EER bằng 5 quy tắc chuyển đổi.
+    </description>
+
+    <properties>
+        <!--
+            Mã nguồn có tiếng Việt nên phải khai UTF-8, nếu không javac đọc theo
+            bảng mã hệ thống (Windows-1258/CP1252) và chữ có dấu sẽ hỏng.
+        -->
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <!--
+            Bản 17 là mốc LTS, chạy được trên mọi JDK từ 17 trở lên (máy đang dùng
+            JDK 24). Mã nguồn có dùng record và text block — cả hai đều đã chuẩn
+            từ Java 16/15 nên 17 là đủ.
+        -->
+        <maven.compiler.release>17</maven.compiler.release>
+
+        <lop.chinh>qltt.Main</lop.chinh>
+        <phien.ban.mongodb>5.2.1</phien.ban.mongodb>
+    </properties>
+
+    <dependencies>
+        <!--
+            Chỉ cần khai mongodb-driver-sync; Maven tự kéo theo mongodb-driver-core
+            và bson vì đó là dependency bắc cầu của nó. Trước đây cả 3 file jar được
+            chép tay vào thư mục lib/.
+        -->
+        <dependency>
+            <groupId>org.mongodb</groupId>
+            <artifactId>mongodb-driver-sync</artifactId>
+            <version>${phien.ban.mongodb}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- Tên file jar cố định để run.ps1 trỏ tới được mà không phụ thuộc version. -->
+        <finalName>${project.artifactId}</finalName>
+
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <compilerArgs>
+                        <arg>-nowarn</arg>
+                    </compilerArgs>
+                </configuration>
+            </plugin>
+
+            <!--
+                Gói kèm dependency vào một file jar chạy độc lập
+                (target/student-service-center.jar), để nộp bài chỉ cần 1 file.
+            -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>3.5.3</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>${lop.chinh}</mainClass>
+                                </transformer>
+                                <!--
+                                    Driver MongoDB có file META-INF/services; nếu không
+                                    nối lại khi gộp jar thì driver mất khả năng tự đăng ký.
+                                -->
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>module-info.class</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!--
+                Cho phép chạy bằng: mvn exec:java
+                Ba tham số -D ép UTF-8 giống hệt run.ps1, nếu không tiếng Việt
+                trong cửa sổ Output của NetBeans sẽ hiện sai font.
+            -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.2.0</version>
+                <configuration>
+                    <mainClass>${lop.chinh}</mainClass>
+                    <systemProperties>
+                        <systemProperty>
+                            <key>stdout.encoding</key>
+                            <value>UTF-8</value>
+                        </systemProperty>
+                        <systemProperty>
+                            <key>stderr.encoding</key>
+                            <value>UTF-8</value>
+                        </systemProperty>
+                        <systemProperty>
+                            <key>stdin.encoding</key>
+                            <value>UTF-8</value>
+                        </systemProperty>
+                    </systemProperties>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
