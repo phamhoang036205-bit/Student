@@ -83,6 +83,10 @@ public abstract class YeuCau implements CoMa {
 
     public void setNgayGui(LocalDate ngayGui) {
         this.ngayGui = ngayGui;
+        // Hạn xử lý được tính lười từ ngày gửi và nhớ lại ở lần gọi đầu. Đổi
+        // ngày gửi mà giữ hạn cũ thì hai giá trị lệch nhau, làm quaHan() sai.
+        // Xoá bộ nhớ đệm để getHanXuLy() tính lại theo ngày mới.
+        this.hanXuLy = null;
     }
 
     public String getNoiDung() {
@@ -155,7 +159,10 @@ public abstract class YeuCau implements CoMa {
             return;
         }
         dsPhanHoi.add(phanHoi);
-        if (phanHoi.getTrangThaiCapNhat() != null) {
+        // Chỉ đổi trạng thái khi yêu cầu chưa kết thúc. Nếu không kiểm tra,
+        // nạp lại dữ liệu từ MongoDB sẽ lần lượt áp trạng thái của từng phản
+        // hồi cũ, khiến một yêu cầu "Đã xử lý" quay ngược về "Đang xử lý".
+        if (phanHoi.getTrangThaiCapNhat() != null && !trangThai.laKetThuc()) {
             capNhatTrangThai(phanHoi.getTrangThaiCapNhat());
         }
     }

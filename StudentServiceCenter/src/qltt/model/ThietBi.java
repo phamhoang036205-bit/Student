@@ -82,8 +82,16 @@ public class ThietBi implements CoMa {
         this.tinhTrang = TinhTrangThietBi.DANG_MUON;
     }
 
+    /**
+     * Đưa thiết bị về trạng thái cho mượn được sau khi sinh viên trả.
+     *
+     * <p>Không đụng tới thiết bị đang {@code HONG}: hỏng thì trả về vẫn hỏng,
+     * phải sửa xong mới cho mượn tiếp. Mọi trạng thái còn lại đều chuyển về
+     * {@code CON_DUNG} — nếu chỉ xử lý đúng {@code DANG_MUON} thì thiết bị nào
+     * lệch trạng thái sẽ kẹt vĩnh viễn ở "đã cho mượn" dù đã trả.
+     */
     public void danhDauTraVe() {
-        if (tinhTrang == TinhTrangThietBi.DANG_MUON) {
+        if (tinhTrang != TinhTrangThietBi.HONG) {
             this.tinhTrang = TinhTrangThietBi.CON_DUNG;
         }
     }

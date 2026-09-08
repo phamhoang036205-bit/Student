@@ -214,7 +214,7 @@ public class MongoStore implements AutoCloseable {
                 dSV.add(new Document("_id", x.getMaSV())
                         .append("hoTen", x.getHoTen())
                         .append("ngaySinh", ngay(x.getNgaySinh()))
-                        .append("gioiTinh", x.getGioiTinh().name())
+                        .append("gioiTinh", ten(x.getGioiTinh()))
                         .append("lop", x.getLop())
                         .append("khoa", x.getKhoa())
                         .append("email", x.getEmail())
@@ -238,7 +238,7 @@ public class MongoStore implements AutoCloseable {
                 dTB.add(new Document("_id", x.getMaTB())
                         .append("tenTB", x.getTenTB())
                         .append("loaiTB", x.getLoaiTB())
-                        .append("tinhTrang", x.getTinhTrang().name()));
+                        .append("tinhTrang", ten(x.getTinhTrang())));
             }
             thayThe(C_THIETBI, dTB);
 
@@ -247,7 +247,7 @@ public class MongoStore implements AutoCloseable {
                 Document d = new Document("_id", x.getMaYC())
                         .append("ngayGui", ngay(x.getNgayGui()))
                         .append("noiDung", x.getNoiDung())
-                        .append("trangThai", x.getTrangThai().name())
+                        .append("trangThai", ten(x.getTrangThai()))
                         .append("hanXuLy", ngay(x.getHanXuLy()))
                         .append("maSinhVien", x.getNguoiGui() == null ? null : x.getNguoiGui().getMa())
                         .append("maNhanVien", x.getNguoiXuLy() == null ? null : x.getNguoiXuLy().getMa())
@@ -262,11 +262,17 @@ public class MongoStore implements AutoCloseable {
                     d.append("kieu", "GIAYTO")
                             .append("loaiGiay", gt.getLoaiGiay())
                             .append("soBanCan", gt.getSoBanCan());
-                } else {
-                    MuonThietBi mtb = (MuonThietBi) x;
+                } else if (x instanceof MuonThietBi mtb) {
                     d.append("kieu", "MUONTB")
                             .append("ngayMuonDuKien", ngay(mtb.getNgayMuonDuKien()))
                             .append("ngayTraDuKien", ngay(mtb.getNgayTraDuKien()));
+                } else {
+                    // Thêm lớp con thứ tư mà quên cập nhật chỗ này: báo lỗi rõ
+                    // ràng ngay từ đầu, thay vì ép kiểu mù rồi ném
+                    // ClassCastException khi bốn collection đã ghi đè xong.
+                    throw new LuuTruException("Chưa hỗ trợ lưu loại yêu cầu "
+                            + x.getClass().getSimpleName()
+                            + " — cần bổ sung nhánh tương ứng trong MongoStore.luu().");
                 }
                 dYC.add(d);
             }
@@ -303,12 +309,46 @@ public class MongoStore implements AutoCloseable {
         }
     }
 
-    /** Ghi đè toàn bộ collection bằng danh sách document mới. */
+    /**
+     * Ghi đè toàn bộ collection bằng danh sách document mới.
+     *
+     * <p>Cách làm ngây thơ là {@code deleteMany()} rồi {@code insertMany()}.
+     * Nhược điểm chí mạng: nếu bước chèn hỏng giữa chừng (mất mạng, document
+     * sai kiểu, hết đĩa) thì dữ liệu cũ đã bị xoá mà dữ liệu mới chưa vào —
+     * mất trắng cả collection, không có đường lùi.
+     *
+     * <p>Ở đây ghi vào một collection tạm trước; chỉ khi ghi xong xuôi mới đổi
+     * tên đè lên collection thật. {@code renameCollection} là thao tác nguyên
+     * tử trên metadata, nên hoặc collection cũ còn nguyên, hoặc collection mới
+     * thay thế trọn vẹn — không có trạng thái nửa vời.
+     */
     private void thayThe(String tenCollection, List<Document> cacDocument) {
-        MongoCollection<Document> col = db.getCollection(tenCollection);
-        col.deleteMany(new Document());
-        if (!cacDocument.isEmpty()) {
-            col.insertMany(cacDocument);
+        // Collection rỗng thì không có gì để chèn hỏng, xoá thẳng cho nhanh.
+        if (cacDocument.isEmpty()) {
+            db.getCollection(tenCollection).deleteMany(new Document());
+            return;
+        }
+
+        String tenTam = tenCollection + "_tam";
+        MongoCollection<Document> tam = db.getCollection(tenTam);
+
+        // Dọn tàn dư của lần lưu trước bị ngắt giữa chừng.
+        tam.drop();
+        try {
+            tam.insertMany(cacDocument);
+            // dropTarget=true: đè lên collection thật nếu nó đang tồn tại.
+            tam.renameCollection(
+                    new com.mongodb.MongoNamespace(db.getName(), tenCollection),
+                    new com.mongodb.client.model.RenameCollectionOptions().dropTarget(true));
+        } catch (MongoException loi) {
+            // Chèn hỏng thì collection thật vẫn nguyên vẹn; chỉ cần dọn bản tạm
+            // rồi ném tiếp để luu() báo lỗi ra ngoài.
+            try {
+                tam.drop();
+            } catch (MongoException bqua) {
+                // Không dọn được bản tạm cũng không sao: lần lưu sau sẽ drop lại.
+            }
+            throw loi;
         }
     }
 
@@ -321,10 +361,24 @@ public class MongoStore implements AutoCloseable {
 
     // ==================== NẠP ====================
 
+    /**
+     * Nạp toàn bộ dữ liệu từ MongoDB vào {@code tt}.
+     *
+     * <p>Dữ liệu được dựng vào một {@link TrungTamService} tạm trước, chỉ khi
+     * đọc trót lọt mới chuyển sang đối tượng thật. Nếu nạp thẳng vào {@code tt}
+     * thì phải xoá sạch bộ nhớ ngay từ đầu, và một document hỏng ở giữa sẽ để
+     * lại dữ liệu nạp dở — người dùng mất cả dữ liệu cũ lẫn dữ liệu mới.
+     */
     public void nap(TrungTamService tt) throws LuuTruException {
-        try {
-            tt.xoaToanBoDuLieu();
+        TrungTamService tam = new TrungTamService();
+        napVao(tam);
+        // Đọc xong không lỗi mới đụng tới dữ liệu đang dùng.
+        tt.thayToanBoBang(tam);
+    }
 
+    /** Phần đọc thật sự; ghi vào {@code tt} đang trống do {@link #nap} tạo ra. */
+    private void napVao(TrungTamService tt) throws LuuTruException {
+        try {
             Map<String, LoaiYeuCau> bangLoai = new HashMap<>();
             for (Document d : db.getCollection(C_LOAI).find()) {
                 LoaiYeuCau x = new LoaiYeuCau(d.getString("_id"),
@@ -336,7 +390,8 @@ public class MongoStore implements AutoCloseable {
             Map<String, SinhVien> bangSV = new HashMap<>();
             for (Document d : db.getCollection(C_SINHVIEN).find()) {
                 SinhVien x = new SinhVien(d.getString("_id"), d.getString("hoTen"),
-                        ngay(d.getDate("ngaySinh")), GioiTinh.valueOf(d.getString("gioiTinh")),
+                        ngay(d.getDate("ngaySinh")),
+                        hang(GioiTinh.class, d.getString("gioiTinh"), GioiTinh.KHAC),
                         d.getString("lop"), d.getString("khoa"),
                         d.getString("email"), d.getString("soDienThoai"));
                 tt.khoSinhVien().them(x);
@@ -358,7 +413,9 @@ public class MongoStore implements AutoCloseable {
             Map<String, ThietBi> bangTB = new HashMap<>();
             for (Document d : db.getCollection(C_THIETBI).find()) {
                 ThietBi x = new ThietBi(d.getString("_id"), d.getString("tenTB"),
-                        d.getString("loaiTB"), TinhTrangThietBi.valueOf(d.getString("tinhTrang")));
+                        d.getString("loaiTB"),
+                        hang(TinhTrangThietBi.class, d.getString("tinhTrang"),
+                                TinhTrangThietBi.CON_DUNG));
                 tt.khoThietBi().them(x);
                 bangTB.put(x.getMa(), x);
             }
@@ -384,7 +441,8 @@ public class MongoStore implements AutoCloseable {
                 x.setHanXuLy(ngay(d.getDate("hanXuLy")));
                 tt.khoYeuCau().them(x);
                 bangYC.put(ma, x);
-                trangThaiGoc.put(ma, TrangThaiYeuCau.valueOf(d.getString("trangThai")));
+                trangThaiGoc.put(ma, hang(TrangThaiYeuCau.class, d.getString("trangThai"),
+                        TrangThaiYeuCau.CHO_XU_LY));
 
                 if (loai != null) {
                     loai.themYeuCau(x);
@@ -405,7 +463,7 @@ public class MongoStore implements AutoCloseable {
                 String tenTrangThai = d.getString("trangThaiCapNhat");
                 PhanHoi x = new PhanHoi(d.getString("_id"), ngay(d.getDate("ngayPH")),
                         d.getString("noiDungPhanHoi"),
-                        tenTrangThai == null ? null : TrangThaiYeuCau.valueOf(tenTrangThai),
+                        hang(TrangThaiYeuCau.class, tenTrangThai, null),
                         yc, nv);
                 tt.khoPhanHoi().them(x);
                 if (yc != null) {
@@ -437,7 +495,16 @@ public class MongoStore implements AutoCloseable {
             }
 
             // Áp lại trạng thái đã lưu, sau khi mọi phản hồi đã được gắn.
-            trangThaiGoc.forEach((ma, tt2) -> bangYC.get(ma).capNhatTrangThai(tt2));
+            // Tra bảng có thể trả null nếu document yêu cầu thiếu "_id" — khi
+            // đó cả hai bảng lệch khoá nhau. Bỏ qua bản ghi hỏng thay vì ném
+            // NullPointerException, vì lúc này bộ nhớ đã bị xoá sạch từ đầu
+            // hàm nên hỏng giữa chừng sẽ để lại dữ liệu nạp dở.
+            trangThaiGoc.forEach((ma, tt2) -> {
+                YeuCau yc = bangYC.get(ma);
+                if (yc != null) {
+                    yc.capNhatTrangThai(tt2);
+                }
+            });
         } catch (MongoException | IllegalArgumentException loi) {
             throw new LuuTruException("Nạp dữ liệu từ MongoDB thất bại — " + loi.getMessage(), loi);
         }
@@ -475,5 +542,38 @@ public class MongoStore implements AutoCloseable {
             return null;
         }
         return Instant.ofEpochMilli(ngay.getTime()).atZone(ZoneOffset.UTC).toLocalDate();
+    }
+
+    // ==================== Đổi kiểu enum ====================
+
+    /**
+     * Lấy tên hằng enum, chịu được giá trị null.
+     *
+     * <p>Gọi thẳng {@code x.getTinhTrang().name()} sẽ ném NullPointerException
+     * khi một đối tượng thiếu trường enum. Lỗi này không thuộc nhánh
+     * {@code LuuTruException} mà cả chương trình được thiết kế để bắt, nên nó
+     * thoát ra ngoài và làm sập menu.
+     */
+    private static String ten(Enum<?> hang) {
+        return hang == null ? null : hang.name();
+    }
+
+    /**
+     * Đổi chuỗi trong database thành hằng enum, chịu được null và giá trị lạ.
+     *
+     * @param macDinh giá trị dùng khi document thiếu trường hoặc ghi sai tên
+     */
+    private static <T extends Enum<T>> T hang(Class<T> kieu, String ten, T macDinh) {
+        if (ten == null || ten.isBlank()) {
+            return macDinh;
+        }
+        try {
+            return Enum.valueOf(kieu, ten.trim());
+        } catch (IllegalArgumentException loi) {
+            // Document do phiên bản cũ hoặc do người khác sửa tay ghi vào tên
+            // không còn tồn tại: lấy giá trị mặc định để nạp tiếp, thay vì bỏ
+            // dở cả lần nạp khi bộ nhớ đã bị xoá sạch.
+            return macDinh;
+        }
     }
 }

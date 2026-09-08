@@ -74,10 +74,14 @@ public class MuonThietBi extends YeuCau {
 
     @Override
     public String moTaChiTiet() {
+        // Thiết bị có thể null: PhieuMuon.toString() và MongoStore.nap() đều
+        // chấp nhận phiếu mất tham chiếu thiết bị, nên chỗ này cũng phải chịu
+        // được thay vì ném NullPointerException làm sập cả menu.
         String tenTB = dsPhieuMuon.isEmpty()
                 ? "(chưa cấp thiết bị)"
                 : dsPhieuMuon.stream()
-                        .map(p -> p.getThietBi().getTenTB() + (p.daTra() ? " (đã trả)" : ""))
+                        .map(p -> (p.getThietBi() == null ? "?" : p.getThietBi().getTenTB())
+                                + (p.daTra() ? " (đã trả)" : ""))
                         .collect(Collectors.joining(", "));
         return String.format("Mượn thiết bị [%s] — %s | Mượn: %s → Trả: %s | Thiết bị: %s | Hạn XL: %s",
                 getMa(), getNoiDung(),

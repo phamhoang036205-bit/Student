@@ -38,6 +38,14 @@ public class TrungTamService {
     private final Repository<PhanHoi> khoPhanHoi = new InMemoryRepository<>("Phản hồi");
     private final Repository<PhieuMuon> khoPhieuMuon = new InMemoryRepository<>("Phiếu mượn");
 
+    /**
+     * Mốc số thứ tự đã cấp cho từng tiền tố mã ("SV", "YC"…).
+     *
+     * <p>Giữ riêng thay vì tính lại từ kho mỗi lần, để mã của phần tử đã xoá
+     * không bị cấp lại cho phần tử mới. Xem {@link #sinhMa(String, Repository)}.
+     */
+    private final Map<String, Integer> mocSinhMa = new LinkedHashMap<>();
+
     // ==================== Truy cập kho ====================
 
     public Repository<SinhVien> khoSinhVien() {
@@ -70,9 +78,17 @@ public class TrungTamService {
 
     // ==================== Sinh mã tự động ====================
 
-    /** Sinh mã dạng TIENTO + số thứ tự 3 chữ số, tiếp nối mã lớn nhất đang có. */
+    /**
+     * Sinh mã dạng TIENTO + số thứ tự 3 chữ số, tiếp nối mã lớn nhất từng cấp.
+     *
+     * <p>Mốc đếm được ghi nhớ trong {@link #mocSinhMa} chứ không tính lại thuần
+     * từ dữ liệu đang có. Lý do: nếu chỉ dò kho, xoá phần tử mã lớn nhất sẽ làm
+     * mã đó được cấp lại cho phần tử mới. Bản ghi cũ trong MongoDB hoặc tham
+     * chiếu còn sót vẫn mang mã ấy, nên phần tử mới vô tình thừa kế quan hệ của
+     * phần tử đã xoá.
+     */
     public String sinhMa(String tienTo, Repository<? extends CoMa> kho) {
-        int lonNhat = 0;
+        int lonNhat = mocSinhMa.getOrDefault(tienTo, 0);
         for (CoMa x : kho.tatCa()) {
             String ma = x.getMa();
             if (ma != null && ma.startsWith(tienTo)) {
@@ -83,7 +99,9 @@ public class TrungTamService {
                 }
             }
         }
-        return tienTo + String.format("%03d", lonNhat + 1);
+        int tiepTheo = lonNhat + 1;
+        mocSinhMa.put(tienTo, tiepTheo);
+        return tienTo + String.format("%03d", tiepTheo);
     }
 
     // ==================== Danh mục ====================
@@ -119,6 +137,14 @@ public class TrungTamService {
                     "Không thể xoá %s: sinh viên còn %d yêu cầu trong hệ thống.",
                     maSV, sv.getDsYeuCau().size()));
         }
+        // Phiếu mượn cũng trỏ về sinh viên. Xoá sinh viên mà bỏ quên phiếu thì
+        // trong MongoDB còn lại document phiếu mang maSinhVien không còn ai —
+        // nạp lại sẽ ra phiếu mồ côi. Chặn luôn ở đây cho nhất quán với yêu cầu.
+        if (!sv.getDsPhieuMuon().isEmpty()) {
+            throw new NghiepVuException(String.format(
+                    "Không thể xoá %s: sinh viên còn %d phiếu mượn trong hệ thống.",
+                    maSV, sv.getDsPhieuMuon().size()));
+        }
         khoSinhVien.xoa(maSV);
     }
 
@@ -135,6 +161,14 @@ public class TrungTamService {
         ThietBi tb = layThietBi(maTB);
         if (tb.phieuDangMo() != null) {
             throw new NghiepVuException("Không thể xoá " + maTB + ": thiết bị đang được cho mượn.");
+        }
+        // Phiếu đã trả vẫn giữ tham chiếu tới thiết bị. Xoá thiết bị mà để lại
+        // phiếu thì sau khi nạp từ MongoDB, phiếu trỏ vào thiết bị không còn
+        // tồn tại và moTaChiTiet() của yêu cầu mượn sẽ hỏng.
+        if (!tb.getDsPhieuMuon().isEmpty()) {
+            throw new NghiepVuException(String.format(
+                    "Không thể xoá %s: thiết bị còn %d phiếu mượn trong lịch sử.",
+                    maTB, tb.getDsPhieuMuon().size()));
         }
         khoThietBi.xoa(maTB);
     }
@@ -247,6 +281,14 @@ public class TrungTamService {
                     nv.getBoPhan(), nv.phamViXuLy()));
         }
 
+        // Phân công lại: phải gỡ người cũ TRƯỚC khi gắn người mới. Thiếu bước
+        // này thì yêu cầu nằm trong danh sách của cả hai nhân viên, người cũ bị
+        // tính dư việc vĩnh viễn và không bao giờ xoá được.
+        NhanVien nguoiCu = yc.getNguoiXuLy();
+        if (nguoiCu != null && !nguoiCu.equals(nv)) {
+            nguoiCu.thoiXuLy(yc);
+        }
+
         nv.nhanXuLy(yc);
         yc.capNhatTrangThai(TrangThaiYeuCau.DANG_XU_LY);
     }
@@ -265,6 +307,14 @@ public class TrungTamService {
         YeuCau yc = layYeuCau(maYC);
         NhanVien nv = layNhanVien(maNV);
 
+        // Cùng một rào chắn như phanCong(): yêu cầu đã kết thúc thì không mở
+        // lại được. Thiếu chỗ này, một phản hồi mới có thể kéo yêu cầu "Từ chối"
+        // ngược về "Đang xử lý".
+        if (yc.getTrangThai().laKetThuc()) {
+            throw new NghiepVuException(String.format(
+                    "Yêu cầu %s đã ở trạng thái \"%s\", không thể phản hồi thêm.",
+                    maYC, yc.getTrangThai().getNhan()));
+        }
         if (yc.getNguoiXuLy() == null) {
             throw new NghiepVuException(
                     "Yêu cầu " + maYC + " chưa được phân công, hãy phân công trước khi phản hồi.");
@@ -352,6 +402,15 @@ public class TrungTamService {
             throw new NghiepVuException(
                     "Thiết bị đang có phiếu mượn chưa trả, hãy nhận trả thiết bị trước.");
         }
+        // "Đã cho mượn" là trạng thái do nghiệp vụ cấp thiết bị đặt ra, không
+        // phải thứ đặt tay được. Cho phép đặt khi không có phiếu nào đang mở
+        // thì thiết bị thành không khả dụng mà chẳng ai mượn, và cũng không có
+        // phiếu nào để trả nhằm gỡ ra.
+        if (tb.phieuDangMo() == null && tinhTrang == qltt.model.TinhTrangThietBi.DANG_MUON) {
+            throw new NghiepVuException(
+                    "Không đặt tay trạng thái \"đã cho mượn\": thiết bị không có phiếu mượn nào "
+                            + "đang mở. Hãy cấp thiết bị qua yêu cầu mượn.");
+        }
         tb.setTinhTrang(tinhTrang);
     }
 
@@ -424,6 +483,30 @@ public class TrungTamService {
                 && khoYeuCau.soLuong() == 0;
     }
 
+    /**
+     * Thay toàn bộ dữ liệu hiện có bằng dữ liệu của {@code nguon}.
+     *
+     * <p>Dùng khi nạp từ MongoDB: tầng lưu trữ dựng dữ liệu vào một service tạm,
+     * đọc trót lọt rồi mới gọi hàm này. Nhờ vậy một document hỏng giữa chừng
+     * không để lại dữ liệu nạp dở trong bộ nhớ.
+     *
+     * <p>Các đối tượng được chuyển nguyên tham chiếu chứ không sao chép: service
+     * tạm bị bỏ đi ngay sau đó nên không có ai dùng chung.
+     */
+    public void thayToanBoBang(TrungTamService nguon) {
+        xoaToanBoDuLieu();
+        nguon.khoLoai.tatCa().forEach(khoLoai::them);
+        nguon.khoSinhVien.tatCa().forEach(khoSinhVien::them);
+        nguon.khoNhanVien.tatCa().forEach(khoNhanVien::them);
+        nguon.khoThietBi.tatCa().forEach(khoThietBi::them);
+        nguon.khoYeuCau.tatCa().forEach(khoYeuCau::them);
+        nguon.khoPhanHoi.tatCa().forEach(khoPhanHoi::them);
+        nguon.khoPhieuMuon.tatCa().forEach(khoPhieuMuon::them);
+        // Nối tiếp mốc sinh mã của nguồn, nếu không thì mã vừa nạp về sẽ bị
+        // cấp lại cho phần tử tạo mới ngay sau đó.
+        mocSinhMa.putAll(nguon.mocSinhMa);
+    }
+
     public void xoaToanBoDuLieu() {
         khoPhieuMuon.xoaTatCa();
         khoPhanHoi.xoaTatCa();
@@ -432,5 +515,8 @@ public class TrungTamService {
         khoLoai.xoaTatCa();
         khoNhanVien.xoaTatCa();
         khoSinhVien.xoaTatCa();
+        // Xoá sạch nghĩa là bắt đầu lại từ đầu, nên mốc sinh mã cũng phải về 0;
+        // giữ lại mốc cũ sẽ làm dữ liệu nạp vào tiếp theo nhảy số vô cớ.
+        mocSinhMa.clear();
     }
 }

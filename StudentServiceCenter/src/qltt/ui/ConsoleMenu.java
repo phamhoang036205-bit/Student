@@ -633,9 +633,10 @@ public class ConsoleMenu {
         System.out.println("\n  [1] Yêu cầu theo trạng thái");
         Map<TrangThaiYeuCau, Long> theoTrangThai = tt.thongKeTheoTrangThai();
         long tong = theoTrangThai.values().stream().mapToLong(Long::longValue).sum();
+        long dinh1 = theoTrangThai.values().stream().mapToLong(Long::longValue).max().orElse(0);
         theoTrangThai.forEach((tta, soLuong) ->
                 System.out.printf("      %-14s %3d  %s%n", tta.getNhan(), soLuong,
-                        "#".repeat(soLuong.intValue())));
+                        cot(soLuong, dinh1)));
         System.out.printf("      %-14s %3d%n", "TỔNG", tong);
 
         System.out.println("\n  [2] Yêu cầu theo loại (lớp con của YeuCau)");
@@ -643,9 +644,10 @@ public class ConsoleMenu {
         if (theoLoai.isEmpty()) {
             System.out.println("      (chưa có yêu cầu)");
         } else {
+            long dinh2 = theoLoai.values().stream().mapToLong(Long::longValue).max().orElse(0);
             theoLoai.forEach((ten, soLuong) ->
                     System.out.printf("      %-16s %3d  %s%n", ten, soLuong,
-                            "#".repeat(soLuong.intValue())));
+                            cot(soLuong, dinh2)));
         }
 
         System.out.println("\n  [3] Khối lượng công việc theo nhân viên");
@@ -672,6 +674,26 @@ public class ConsoleMenu {
         System.out.printf("      Phiếu mượn chưa trả    : %d%n", tt.phieuChuaTra().size());
         System.out.printf("      Phiếu mượn trễ hẹn     : %d%n", tt.phieuTreHan().size());
         System.out.println(KE_DOI);
+    }
+
+    /** Bề rộng tối đa của cột biểu đồ, chọn để dòng vừa khung bảng 74 cột. */
+    private static final int RONG_COT = 30;
+
+    /**
+     * Vẽ một cột biểu đồ bằng dấu {@code #}, co theo giá trị lớn nhất.
+     *
+     * <p>Trước đây in thẳng {@code "#".repeat(soLuong)}: chỉ cần vài chục yêu
+     * cầu là dòng dài quá khung 74 cột, bảng bị gãy và xuống dòng lung tung.
+     * Ở đây cột dài nhất luôn đúng {@link #RONG_COT} ký tự, các cột còn lại
+     * co theo tỉ lệ nên vẫn so sánh được bằng mắt dù dữ liệu lớn tới đâu.
+     */
+    private static String cot(long giaTri, long dinh) {
+        if (giaTri <= 0 || dinh <= 0) {
+            return "";
+        }
+        // Làm tròn lên để giá trị khác 0 luôn hiện ít nhất một dấu #.
+        int soDau = (int) Math.max(1, Math.round((double) giaTri / dinh * RONG_COT));
+        return "#".repeat(soDau);
     }
 
     // ==================== 10. Lưu / nạp ====================

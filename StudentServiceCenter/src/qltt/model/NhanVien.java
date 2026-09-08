@@ -63,6 +63,26 @@ public abstract class NhanVien extends NguoiDung {
         yeuCau.setNguoiXuLy(this);
     }
 
+    /**
+     * Gỡ hai đầu của quan hệ XU_LY — ngược lại với {@link #nhanXuLy(YeuCau)}.
+     *
+     * <p>Cần thiết khi phân công lại một yêu cầu sang nhân viên khác: nếu chỉ
+     * gọi {@code nhanXuLy()} trên người mới mà không gỡ ở người cũ thì yêu cầu
+     * nằm trong danh sách của cả hai. Hậu quả là {@link #soViecDangLam()} của
+     * người cũ đếm dư vĩnh viễn, kéo theo không bao giờ xoá được nhân viên đó.
+     */
+    public void thoiXuLy(YeuCau yeuCau) {
+        if (yeuCau == null) {
+            return;
+        }
+        dsYeuCau.remove(yeuCau);
+        // Chỉ cắt tham chiếu ngược khi nó đang trỏ về chính mình; nếu người
+        // khác đã nhận việc rồi thì giữ nguyên, tránh xoá nhầm quan hệ mới.
+        if (yeuCau.getNguoiXuLy() == this) {
+            yeuCau.setNguoiXuLy(null);
+        }
+    }
+
     public void themPhanHoi(PhanHoi phanHoi) {
         if (phanHoi != null && !dsPhanHoi.contains(phanHoi)) {
             dsPhanHoi.add(phanHoi);
