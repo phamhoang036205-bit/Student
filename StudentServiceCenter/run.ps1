@@ -1,5 +1,14 @@
 # ============================================================
 #  Bien dich va chay chuong trinh Quan ly trung tam dich vu SV
+#  --- CHE DO MOT MAY (khong qua mang) ---
+#
+#  Chuong trinh co 3 cach chay:
+#      .\run.ps1          -> mot may: giao dien + du lieu + MongoDB chung 1 tien trinh
+#      .\run-server.ps1   -> MAY CHU  (may A, co MongoDB)
+#      .\run-client.ps1   -> MAY CLIENT (may B, noi vao may A qua LAN)
+#
+#  File nay la che do mot may, giu nguyen nhu ban dau - tien de tu kiem tra
+#  nghiep vu ma khong can dung toi mang.
 #
 #  Vi sao dung PowerShell chu khong phai .bat: cua so cmd.exe tren may
 #  nay bi ep dung font raster "Terminal" (khong co dai Vietnamese
