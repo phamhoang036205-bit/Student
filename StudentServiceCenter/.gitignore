@@ -5,6 +5,11 @@ out/
 # Cấu hình riêng của từng máy — có thể chứa mật khẩu trong URI, không commit.
 # Bản mẫu để tham khảo là config.properties.example (có commit).
 config.properties
+
+# File dữ liệu db4o (storage.type=db4o) — dữ liệu runtime riêng của từng máy,
+# giống config.properties không commit; giống MongoDB, mỗi máy tự nạp dữ liệu
+# mẫu ở lần chạy đầu nếu file chưa có.
+*.db4o
 .BAI TAP KHOI NGHIEP.docx
 .agents
 .vscode

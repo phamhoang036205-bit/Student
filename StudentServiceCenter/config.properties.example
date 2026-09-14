@@ -20,11 +20,24 @@
 #  that vao day.
 # ============================================================
 
+# ------------------------------------------------------------
+#  Chon loai kho luu tru: mongo (mac dinh) hoac db4o.
+#  Khong khai storage.type thi coi nhu "mongo" -> khong anh huong may
+#  da cau hinh tu truoc.
+# ------------------------------------------------------------
+# storage.type=mongo
+
 # Dung 127.0.0.1 thay vi localhost: tren Windows, localhost phan giai ra
 # IPv6 ::1 truoc, ma MongoDB thuong chi lang nghe IPv4 nen se cho vo ich.
 mongodb.uri=mongodb://127.0.0.1:27017
 
 mongodb.db=qltt_trungtam_dichvu
+
+# ---------- db4o (chi dung khi storage.type=db4o) ----------
+# Duong dan file du lieu db4o, tuong doi voi thu muc chay chuong trinh.
+# Khong khai thi mac dinh la "qltt.db4o" cung thu muc.
+# storage.type=db4o
+# db4o.file=qltt.db4o
 
 
 # ---------- Vi du khac ----------

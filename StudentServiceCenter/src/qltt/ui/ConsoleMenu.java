@@ -18,8 +18,8 @@ import qltt.model.ThietBi;
 import qltt.model.TinhTrangThietBi;
 import qltt.model.TrangThaiYeuCau;
 import qltt.model.YeuCau;
+import qltt.persistence.KhoLuuTru;
 import qltt.persistence.LuuTruException;
-import qltt.persistence.MongoStore;
 import qltt.service.NghiepVuException;
 import qltt.service.TrungTamService;
 import qltt.util.InputHelper;
@@ -34,10 +34,10 @@ public class ConsoleMenu {
     private static final String KE_DON = "-".repeat(74);
 
     private final TrungTamService tt;
-    private final MongoStore kho;
+    private final KhoLuuTru kho;
     private final InputHelper nhap = new InputHelper();
 
-    public ConsoleMenu(TrungTamService tt, MongoStore kho) {
+    public ConsoleMenu(TrungTamService tt, KhoLuuTru kho) {
         this.tt = tt;
         this.kho = kho;
     }
@@ -86,13 +86,13 @@ public class ConsoleMenu {
         System.out.println("    2. Quản lý nhân viên          7. Tạo phản hồi");
         System.out.println("    3. Quản lý thiết bị           8. Mượn / trả thiết bị");
         System.out.println("    4. Quản lý loại yêu cầu       9. Tra cứu & thống kê");
-        System.out.println("    5. Gửi yêu cầu hỗ trợ        10. Lưu / nạp MongoDB");
+        System.out.println("    5. Gửi yêu cầu hỗ trợ        10. Lưu / nạp dữ liệu");
         System.out.println("    0. Thoát");
         System.out.println(KE_DON);
     }
 
     private void thoat() throws LuuTruException {
-        if (nhap.xacNhan("Lưu dữ liệu vào MongoDB trước khi thoát?")) {
+        if (nhap.xacNhan("Lưu dữ liệu vào kho trước khi thoát?")) {
             kho.luu(tt);
             System.out.println("  [v] Đã lưu vào " + kho.moTaNguon());
         }
@@ -699,15 +699,15 @@ public class ConsoleMenu {
     // ==================== 10. Lưu / nạp ====================
 
     private void luuNapDuLieu() throws LuuTruException {
-        System.out.println("--- LƯU / NẠP DỮ LIỆU (MongoDB) ---");
+        System.out.println("--- LƯU / NẠP DỮ LIỆU ---");
         System.out.println("  Nguồn dữ liệu: " + kho.moTaNguon());
-        System.out.println("  1. Lưu vào MongoDB          3. Xem số document từng collection");
-        System.out.println("  2. Nạp lại từ MongoDB       4. Xoá sạch database");
+        System.out.println("  1. Lưu vào kho              3. Xem số bản ghi từng loại");
+        System.out.println("  2. Nạp lại từ kho           4. Xoá sạch database");
         System.out.println("  0. Quay lại");
         switch (nhap.docSoNguyen("  Chọn: ", 0, 4)) {
             case 1 -> {
                 kho.luu(tt);
-                System.out.println("  [v] Đã ghi toàn bộ dữ liệu vào MongoDB.");
+                System.out.println("  [v] Đã ghi toàn bộ dữ liệu vào kho.");
                 inSoDocument();
             }
             case 2 -> {
@@ -715,7 +715,7 @@ public class ConsoleMenu {
                     System.out.println("  (!) Database đang trống, chưa có gì để nạp.");
                     return;
                 }
-                if (nhap.xacNhan("  Nạp từ MongoDB sẽ ghi đè dữ liệu đang có trong bộ nhớ. Tiếp tục?")) {
+                if (nhap.xacNhan("  Nạp từ kho sẽ ghi đè dữ liệu đang có trong bộ nhớ. Tiếp tục?")) {
                     kho.nap(tt);
                     System.out.printf("  [v] Đã nạp: %d sinh viên, %d nhân viên, %d thiết bị, "
                                     + "%d yêu cầu, %d phản hồi, %d phiếu mượn.%n",

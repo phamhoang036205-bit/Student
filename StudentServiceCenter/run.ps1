@@ -63,7 +63,15 @@ if ($LASTEXITCODE -ne 0) {
 
 # Cac tham so -D phai boc trong dau nhay: PowerShell tach "-Dstdout.encoding"
 # thanh nhieu doi so neu de tran, lam java hieu sai ten lop chinh.
+#
+# --add-opens: can cho db4o (storage.type=db4o) - thu vien nay dung reflection
+# de doc/ghi truc tiep cac truong private cua LocalDate va cac lop JDK khac,
+# ma tu Java 9 tro di module java.base mac dinh khong cho phep ("opens") viec
+# do. Khong anh huong gi khi dung MongoDB (mac dinh).
 & java '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' '-Dstdin.encoding=UTF-8' `
+       '--add-opens' 'java.base/java.time=ALL-UNNAMED' `
+       '--add-opens' 'java.base/java.util=ALL-UNNAMED' `
+       '--add-opens' 'java.base/java.lang=ALL-UNNAMED' `
        '-cp' 'out;lib\*' 'qltt.Main' @args
 
 Read-Host 'Enter de dong'

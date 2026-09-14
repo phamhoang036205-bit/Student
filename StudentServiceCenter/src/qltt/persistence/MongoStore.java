@@ -54,7 +54,7 @@ import qltt.util.CauHinh;
  * không cố định lược đồ, mỗi lớp con chỉ cần ghi thêm đúng những trường của riêng
  * nó (ví dụ {@code monHocLienQuan} chỉ có ở document kiểu {@code HOCVU}).
  */
-public class MongoStore implements AutoCloseable {
+public class MongoStore implements KhoLuuTru {
 
     private static final String C_LOAI = "loai";
     private static final String C_SINHVIEN = "sinhvien";

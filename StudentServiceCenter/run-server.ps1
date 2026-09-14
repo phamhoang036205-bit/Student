@@ -70,7 +70,12 @@ if ($null -eq $rule) {
 
 # Cac tham so -D phai boc trong dau nhay: PowerShell tach "-Dstdout.encoding"
 # thanh nhieu doi so neu de tran, lam java hieu sai ten lop chinh.
+#
+# --add-opens: can cho db4o (storage.type=db4o) - xem giai thich trong run.ps1.
 & java '-Dstdout.encoding=UTF-8' '-Dstderr.encoding=UTF-8' '-Dstdin.encoding=UTF-8' `
+       '--add-opens' 'java.base/java.time=ALL-UNNAMED' `
+       '--add-opens' 'java.base/java.util=ALL-UNNAMED' `
+       '--add-opens' 'java.base/java.lang=ALL-UNNAMED' `
        '-cp' 'out;lib\*' 'qltt.MainServer' @args
 
 Read-Host 'Enter de dong'

@@ -46,32 +46,64 @@ public final class CauHinh {
     private static final String THUOC_TINH_URI = "mongodb.uri";
     private static final String THUOC_TINH_DB = "mongodb.db";
 
+    /**
+     * Loại kho lưu trữ: {@code mongo} (mặc định, giữ hành vi cũ) hoặc {@code db4o}.
+     * Không bắt buộc khai — thiếu thì coi như {@code mongo}, nên các máy đã cấu
+     * hình từ trước không cần sửa gì.
+     */
+    private static final String BIEN_MT_KIEU_KHO = "STORAGE_TYPE";
+    private static final String THUOC_TINH_KIEU_KHO = "storage.type";
+    private static final String KIEU_KHO_MAC_DINH = "mongo";
+
+    private static final String BIEN_MT_FILE_DB4O = "DB4O_FILE";
+    private static final String THUOC_TINH_FILE_DB4O = "db4o.file";
+    private static final String FILE_DB4O_MAC_DINH = "qltt.db4o";
+
     private final String uri;
     private final String tenDb;
     private final String nguonUri;
     private final String nguonTenDb;
+    private final String kieuKho;
+    private final String fileDb4o;
 
-    private CauHinh(String uri, String nguonUri, String tenDb, String nguonTenDb) {
+    private CauHinh(String uri, String nguonUri, String tenDb, String nguonTenDb,
+                     String kieuKho, String fileDb4o) {
         this.uri = uri;
         this.nguonUri = nguonUri;
         this.tenDb = tenDb;
         this.nguonTenDb = nguonTenDb;
+        this.kieuKho = kieuKho;
+        this.fileDb4o = fileDb4o;
     }
 
     /**
      * Dựng cấu hình từ tham số dòng lệnh cộng với các nguồn bên ngoài.
      *
-     * @param args tham số của {@code main}; phần tử 0 là URI, phần tử 1 là tên database
-     * @throws CauHinhThieuException nếu một trong hai giá trị không được khai ở bất kỳ
-     *                              nguồn nào — chương trình không tự đoán URI hộ
+     * <p>Khi {@code storage.type=db4o}, tham số dòng lệnh 0 (nếu có) được hiểu
+     * là đường dẫn file db4o thay vì URI MongoDB, và không cần khai tên database.
+     *
+     * @param args tham số của {@code main}; phần tử 0 là URI (hoặc đường dẫn file
+     *             db4o), phần tử 1 là tên database (bỏ qua nếu dùng db4o)
+     * @throws CauHinhThieuException nếu thiếu URI/tên database khi dùng MongoDB —
+     *                              chương trình không tự đoán URI hộ
      */
     public static CauHinh doc(String[] args) throws CauHinhThieuException {
         Properties tuFile = docFile();
 
+        String kieuKho = timGiaTriTuyChon(BIEN_MT_KIEU_KHO, THUOC_TINH_KIEU_KHO, tuFile)
+                .map(String::toLowerCase)
+                .orElse(KIEU_KHO_MAC_DINH);
+
+        if ("db4o".equals(kieuKho)) {
+            GiaTri file = timGiaTriVoiMacDinh(args, 0, BIEN_MT_FILE_DB4O, THUOC_TINH_FILE_DB4O,
+                    tuFile, FILE_DB4O_MAC_DINH);
+            return new CauHinh(null, null, null, null, kieuKho, file.giaTri);
+        }
+
         GiaTri uri = timGiaTri("URI kết nối", args, 0, BIEN_MT_URI, THUOC_TINH_URI, tuFile);
         GiaTri tenDb = timGiaTri("tên database", args, 1, BIEN_MT_DB, THUOC_TINH_DB, tuFile);
 
-        return new CauHinh(uri.giaTri, uri.nguon, tenDb.giaTri, tenDb.nguon);
+        return new CauHinh(uri.giaTri, uri.nguon, tenDb.giaTri, tenDb.nguon, kieuKho, null);
     }
 
     /** Một giá trị cấu hình cùng với nơi nó được lấy ra. */
@@ -99,6 +131,48 @@ public final class CauHinh {
             return new GiaTri(tuFile.getProperty(tenThuocTinh).trim(), TEN_FILE);
         }
         throw new CauHinhThieuException(tenGiaTri, tenBienMoiTruong, tenThuocTinh);
+    }
+
+    /**
+     * Giống {@link #timGiaTri}, nhưng không có tham số dòng lệnh và không bắt buộc
+     * phải khai — thiếu cả 3 nguồn còn lại thì trả về rỗng thay vì ném lỗi. Dùng cho
+     * {@code storage.type}, giá trị tuỳ chọn với mặc định là MongoDB.
+     */
+    private static java.util.Optional<String> timGiaTriTuyChon(String tenBienMoiTruong,
+            String tenThuocTinh, Properties tuFile) {
+        if (khongRong(System.getenv(tenBienMoiTruong))) {
+            return java.util.Optional.of(System.getenv(tenBienMoiTruong).trim());
+        }
+        if (khongRong(System.getProperty(tenThuocTinh))) {
+            return java.util.Optional.of(System.getProperty(tenThuocTinh).trim());
+        }
+        if (khongRong(tuFile.getProperty(tenThuocTinh))) {
+            return java.util.Optional.of(tuFile.getProperty(tenThuocTinh).trim());
+        }
+        return java.util.Optional.empty();
+    }
+
+    /**
+     * Giống {@link #timGiaTri}, nhưng có giá trị mặc định thay vì ném lỗi khi
+     * không nguồn nào khai — dùng cho đường dẫn file db4o, nơi tự đặt tên file mặc
+     * định là hợp lý (khác với URI MongoDB, không thể đoán hộ được).
+     */
+    private static GiaTri timGiaTriVoiMacDinh(String[] args, int viTriThamSo,
+            String tenBienMoiTruong, String tenThuocTinh, Properties tuFile, String macDinh) {
+        if (args.length > viTriThamSo && khongRong(args[viTriThamSo])) {
+            return new GiaTri(args[viTriThamSo].trim(), "tham số dòng lệnh");
+        }
+        if (khongRong(System.getenv(tenBienMoiTruong))) {
+            return new GiaTri(System.getenv(tenBienMoiTruong).trim(),
+                    "biến môi trường " + tenBienMoiTruong);
+        }
+        if (khongRong(System.getProperty(tenThuocTinh))) {
+            return new GiaTri(System.getProperty(tenThuocTinh).trim(), "-D" + tenThuocTinh);
+        }
+        if (khongRong(tuFile.getProperty(tenThuocTinh))) {
+            return new GiaTri(tuFile.getProperty(tenThuocTinh).trim(), TEN_FILE);
+        }
+        return new GiaTri(macDinh, "mặc định");
     }
 
     /**
@@ -189,6 +263,16 @@ public final class CauHinh {
         return tenDb;
     }
 
+    /** {@code true} nếu cấu hình chọn db4o thay vì MongoDB (mặc định). */
+    public boolean laDb4o() {
+        return "db4o".equals(kieuKho);
+    }
+
+    /** Đường dẫn file db4o; chỉ có giá trị khi {@link #laDb4o()}. */
+    public String getFileDb4o() {
+        return fileDb4o;
+    }
+
     /** URI đã ẩn mật khẩu, dùng khi in ra màn hình hoặc ghi log. */
     public String getUriAnToan() {
         return anMatKhau(uri);
@@ -220,6 +304,9 @@ public final class CauHinh {
 
     /** Dòng giải thích cấu hình đến từ đâu, in lúc khởi động cho dễ chẩn đoán. */
     public String moTaNguon() {
+        if (laDb4o()) {
+            return "nguồn cấu hình: db4o.file ← " + fileDb4o;
+        }
         if (nguonUri.equals(nguonTenDb)) {
             return "nguồn cấu hình: " + nguonUri;
         }
